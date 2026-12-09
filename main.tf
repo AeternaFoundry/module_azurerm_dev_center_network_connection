@@ -16,5 +16,15 @@ resource "azurerm_dev_center_network_connection" "dev_center_network_connections
   domain_username     = each.value.domain_username
   organization_unit   = each.value.organization_unit
   tags                = each.value.tags
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
