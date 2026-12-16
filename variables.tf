@@ -45,6 +45,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dev_center_network_connections : (
+        (v.domain_password_key_vault_id == null) == (v.domain_password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both domain_password_key_vault_id and domain_password_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dev_center_network_connections : (
         can(regex("^[a-zA-Z0-9][a-zA-Z0-9-_.]{2,62}$", v.name))
       )
     ])
@@ -85,10 +93,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dev_center_network_connections : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dev_center_network_connections : (
         contains(["AzureADJoin", "HybridAzureADJoin", "None"], v.domain_join_type)
       )
     ])
-    error_message = "must be one of: AzureADJoin, HybridAzureADJoin, None"
+    error_message = "must be one of: \"AzureADJoin\", \"HybridAzureADJoin\", \"None\""
   }
   validation {
     condition = alltrue([
@@ -130,6 +146,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
